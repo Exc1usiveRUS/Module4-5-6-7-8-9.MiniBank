@@ -2,6 +2,7 @@ package com.minibank.transfer.service;
 
 import com.minibank.account.model.Account;
 import com.minibank.account.repository.AccountRepository;
+import com.minibank.config.MiniBankProperties;
 import com.minibank.exceptions.InsufficientFundsException;
 import com.minibank.exceptions.NotFoundException;
 import com.minibank.transaction.TransactionType;
@@ -10,6 +11,7 @@ import com.minibank.transaction.repository.TransactionRepository;
 import com.minibank.transfer.dto.DepositDto;
 import com.minibank.transfer.dto.TransferDto;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +20,12 @@ import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TransferServiceImpl implements TransferService {
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final MiniBankProperties properties;
 
     @Override
     @Transactional
@@ -47,6 +51,9 @@ public class TransferServiceImpl implements TransferService {
         }
         apply(from, amount.negate(), TransactionType.TRANSFER_OUT);
         apply(to, amount, TransactionType.TRANSFER_IN);
+        if (amount.compareTo(properties.largeTransferThreshold()) >= 0) {
+            log.info("Крупный перевод: сумма достигла настроенного порога");
+        }
     }
 
     @Override
