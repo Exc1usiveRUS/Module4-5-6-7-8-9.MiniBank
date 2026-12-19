@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    username: sa
+    password: ""
+  jpa:
+    show-sql: false
