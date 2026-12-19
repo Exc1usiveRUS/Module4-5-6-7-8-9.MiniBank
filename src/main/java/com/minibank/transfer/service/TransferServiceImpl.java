@@ -10,13 +10,16 @@ import com.minibank.transaction.model.Transaction;
 import com.minibank.transaction.repository.TransactionRepository;
 import com.minibank.transfer.dto.DepositDto;
 import com.minibank.transfer.dto.TransferDto;
+import com.minibank.transfer.event.TransferEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ public class TransferServiceImpl implements TransferService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
     private final MiniBankProperties properties;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional
@@ -51,6 +55,7 @@ public class TransferServiceImpl implements TransferService {
         }
         apply(from, amount.negate(), TransactionType.TRANSFER_OUT);
         apply(to, amount, TransactionType.TRANSFER_IN);
+        events.publishEvent(new TransferEvent(UUID.randomUUID(), fromId, toId, amount));
         if (amount.compareTo(properties.largeTransferThreshold()) >= 0) {
             log.info("Крупный перевод: сумма достигла настроенного порога");
         }
