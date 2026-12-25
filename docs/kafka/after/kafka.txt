@@ -1,0 +1,9 @@
+2026-12-19T21:23:55.064+03:00  INFO 13488 --- [main] c.m.t.event.TransferEventProducer        : Producer topic=transaction-events acks=all enable.idempotence=true
+2026-12-19T21:24:24.166+03:00  INFO 13488 --- [kafka-producer-network-thread | producer-1] c.m.t.event.TransferEventProducer        : Брокер подтвердил запись topic=transaction-events key=7b70d967-bcea-4647-8e49-17940912afee partition=0 offset=11
+2026-12-19T21:24:24.172+03:00  INFO 13488 --- [transfer-notifications] c.m.t.event.TransferEventConsumer        : уведомление отправлено eventId=7b70d967-bcea-4647-8e49-17940912afee partition=0 offset=11
+2026-12-19T21:25:22.598+03:00  INFO 13488 --- [transfer-notifications] c.m.t.event.TransferEventConsumer        : уведомление отправлено eventId=44444444-4444-4444-4444-444444444444 partition=0 offset=12
+2026-12-19T21:25:25.291+03:00  INFO 13488 --- [transfer-notifications] c.m.t.event.TransferEventConsumer        : Дубликат пропущен eventId=44444444-4444-4444-4444-444444444444 partition=0 offset=13
+2026-12-19T21:25:25.292+03:00  INFO 13488 --- [transfer-notifications] c.m.t.event.TransferEventConsumer        : Дубликат пропущен eventId=44444444-4444-4444-4444-444444444444 partition=0 offset=14
+2026-12-19T21:25:56.665+03:00  WARN 13488 --- [transfer-notifications] c.m.t.event.TransferEventConsumer        : Битое сообщение partition=0 offset=15 причина=JsonParseException, отправка в transaction-events-dlq
+2026-12-19T21:25:56.674+03:00  INFO 13488 --- [kafka-producer-network-thread | producer-1] c.m.t.event.TransferEventProducer        : Брокер подтвердил запись topic=transaction-events-dlq key=null partition=0 offset=1
+2026-12-19T21:26:49.700+03:00  INFO 13488 --- [transfer-notifications] c.m.t.event.TransferEventConsumer        : уведомление отправлено eventId=55555555-5555-5555-5555-555555555555 partition=0 offset=16

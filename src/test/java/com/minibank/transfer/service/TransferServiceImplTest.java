@@ -13,6 +13,7 @@ import com.minibank.transaction.TransactionType;
 import com.minibank.transaction.model.Transaction;
 import com.minibank.transaction.repository.TransactionRepository;
 import com.minibank.transfer.dto.TransferDto;
+import com.minibank.transfer.event.TransferEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +23,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -31,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -41,6 +44,8 @@ class TransferServiceImplTest {
     private AccountRepository accounts;
     @Mock
     private TransactionRepository transactions;
+    @Mock
+    private ApplicationEventPublisher events;
 
     private TransferServiceImpl service;
     private final Account sender = account(2L, "200");
@@ -49,7 +54,7 @@ class TransferServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new TransferServiceImpl(accounts, transactions,
-                new MiniBankProperties(new BigDecimal("100")));
+                new MiniBankProperties(new BigDecimal("100")), events);
     }
 
     @ParameterizedTest
@@ -74,6 +79,12 @@ class TransferServiceImplTest {
         assertThat(credit.getAmount()).isEqualByComparingTo(amount);
         assertThat(sender.getBalance()).isEqualByComparingTo(remaining);
         assertThat(recipient.getBalance()).isEqualByComparingTo(credited);
+        var event = ArgumentCaptor.forClass(TransferEvent.class);
+        verify(events).publishEvent(event.capture());
+        assertThat(event.getValue().eventId()).isNotNull();
+        assertThat(event.getValue().fromAccountId()).isEqualTo(2L);
+        assertThat(event.getValue().toAccountId()).isEqualTo(1L);
+        assertThat(event.getValue().amount()).isEqualByComparingTo(amount);
     }
 
     @Test
@@ -86,7 +97,7 @@ class TransferServiceImplTest {
 
         assertThat(sender.getBalance()).isEqualByComparingTo("200");
         assertThat(recipient.getBalance()).isEqualByComparingTo("20");
-        verifyNoInteractions(transactions);
+        verifyNoInteractions(transactions, events);
     }
 
     @Test
@@ -97,7 +108,7 @@ class TransferServiceImplTest {
         assertThatThrownBy(() -> service.transfer(new TransferDto(2L, 1L, BigDecimal.TEN)))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(transactions);
+        verifyNoInteractions(transactions, events);
     }
 
     @ParameterizedTest

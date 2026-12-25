@@ -17,3 +17,5 @@ spring:
 
 minibank:
   large-transfer-threshold: 100000
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}

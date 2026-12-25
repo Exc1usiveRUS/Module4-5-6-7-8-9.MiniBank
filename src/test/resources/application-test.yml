@@ -1,6 +1,14 @@
+logging:
+  file:
+    path: target/test-logs
+
 spring:
   datasource:
     username: sa
     password: ""
   jpa:
     show-sql: false
+
+minibank:
+  kafka:
+    enabled: false
