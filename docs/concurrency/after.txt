@@ -1,0 +1,2 @@
+deposit | threads=100 | initial=1000 | amount=10 | expected=2000 | actual=2000 | lost=0
+withdraw | threads=100 | initial=1000 | amount=10 | expected=0 | actual=0 | lost=0
